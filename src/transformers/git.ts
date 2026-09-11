@@ -11,6 +11,16 @@ const run = promisify(execFile)
 export default async function(path: Path, files: Files): Promise<Files> {
     try {
         const repoRoot = await getRoot(path)
+
+        const ignored = await getIgnoredList(path)
+        if (ignored === null) {
+            files.forEach(f => f[FileAttrsAttr][GitStatus.Ignored] = statusNames[GitStatus.Ignored])
+        } else {
+            ignored.forEach(path => {
+                const f = files.find(f => f.path == path)
+                f && (f[FileAttrsAttr][GitStatus.Ignored] = statusNames[GitStatus.Ignored])
+            })
+        }
        
         const [inRoot, inSubfolders] = partition( 
             ([p]) => dirname(p) == path,
@@ -19,8 +29,11 @@ export default async function(path: Path, files: Files): Promise<Files> {
 
         if (inSubfolders.length == 1 && inSubfolders[0][0] == path && inSubfolders[0][1].includes('?')) {
             files.forEach(f => {
-                const status = f.dir ? GitStatus.Contains : GitStatus.Untracked
-                f[FileAttrsAttr][status] = statusNames[status]
+                if (!(GitStatus.Ignored in f[FileAttrsAttr])) {
+                    const status = f.dir ? GitStatus.Contains : GitStatus.Untracked
+                    f[FileAttrsAttr][status] = statusNames[status]
+                    console.log(f[FileAttrsAttr], typeof f[FileAttrsAttr])
+                }
             })
         } else {
             const topDir = new RegExp('^([^/]+)');
@@ -33,24 +46,15 @@ export default async function(path: Path, files: Files): Promise<Files> {
             ].forEach(([path, status]) => {
                 const f = files.find(f => f.path == path)
                 if (f) {
-                    if (f.dir) {
-                        status = GitStatus.Contains
+                    if (!(GitStatus.Ignored in f[FileAttrsAttr])) {
+                        if (f.dir) {
+                            status = GitStatus.Contains
+                        }
+                        f[FileAttrsAttr][status!] = status ? (statusNames[status] ?? '') : ''
                     }
-                    f[FileAttrsAttr][status!] = status ? (statusNames[status] ?? '') : ''
                 }
             })
         }
-
-        const ignored = await getIgnoredList(path)
-        if (ignored === null) {
-            files.forEach(f => f[FileAttrsAttr][GitStatus.Ignored] = statusNames[GitStatus.Ignored])
-        } else {
-            ignored.forEach(path => {
-                const f = files.find(f => f.path == path)
-                f && (f[FileAttrsAttr][GitStatus.Ignored] = statusNames[GitStatus.Ignored])
-            })
-        }
-
     } catch { 
         // either path is not in git repo or no git installed
     }
@@ -77,7 +81,7 @@ export async function getStatuses(path: Path, repoRoot: Path): Promise<string[][
     )
 
     return statuses.length 
-        ? unosify(statuses)
+        ? statuses
             .replace(/\0$/, '')
             .split('\0')
             .map(s => [join(repoRoot, s.substring(3)), s.substring(0, 2)])
@@ -99,7 +103,7 @@ export async function getIgnoredList(path: Path): Promise<string[]|null>
             return null
         }
 
-        return unosify(ignored)
+        return ignored
             .replace(/\0$/, '')
             .split('\0')
             .map(s => join(path, s.replace(/\/$/, '')))

@@ -16,6 +16,9 @@ export default class {
         try {
             try {
                 this.watched.inc(dir) || this.watched.set(dir, watch(dir, (event, target) => {
+                    if (target == '.git') {
+                        return
+                    }
                     if (event == 'rename') {
                         const child = join(dir, target ?? '')
                         if (this.watched.has(child) && !stat(child)) {
