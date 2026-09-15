@@ -48,8 +48,11 @@ export interface FilterSettings {
     useRe?: boolean
     folders?: boolean
     invert?: boolean
+    
+    hidden?: boolean
+    temporary?: boolean
     uncommited?: boolean
-    ignored?: boolean
+    ignored?: boolean    
 }
 
 export interface ExplorerConfig {

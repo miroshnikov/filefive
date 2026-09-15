@@ -22,3 +22,43 @@ export function filterRegExp(settings: FilterSettings): RegExp|null {
         return null
     }
 }
+
+const tmpRe = new RegExp(
+    '^(?:' + 
+        String.raw`.*~|` +
+        String.raw`.*\.(?:tmp|temp|bak|old|orig|save|swp|swo|swn|part|crdownload|download|dmp|core)|` +
+        String.raw`[._].*\.sw[a-z]|` +
+        String.raw`.*\.un~|` + 
+        String.raw`\.#.*|` + 
+        String.raw`#.*#|` + 
+        String.raw`\.~.*#|` +
+        String.raw`\.goutputstream-.*|` + 
+        String.raw`\._.*|\.DS_Store|\.Trashes|\.Spotlight-V100|\.fseventsd|\.TemporaryItems|\.DocumentRevisions-V100|Thumbs\.db|ehthumbs\.db|` + 
+        String.raw`core(?:\..*)?` +
+    ')$'
+)
+
+
+export function buildFilterPredicate(settings: FilterSettings) {
+    const nameRe = filterRegExp(settings)
+
+    return (name: string): boolean => {
+        if (settings.hidden
+            && name.startsWith('.')
+        ) {
+            return false
+        }
+
+        if (settings.temporary
+            && tmpRe.test(name)
+        ) {
+            return false
+        }
+
+        if (!nameRe) {
+            return true
+        }
+        const matched = nameRe.test(name)
+        return settings.invert ? !matched : matched
+    }
+}

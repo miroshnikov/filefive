@@ -14,7 +14,7 @@ import {
     FailureType
 } from '../../shared/types'
 import { parseURI, createURI } from '../../shared/utils/URI'
-import { filterRegExp } from '../../shared/utils/filter'
+import { buildFilterPredicate } from '../../shared/utils/filter'
 import { dirname, descendantOf, join, basename } from '../../utils/path'
 import { unixToWin } from '../../shared/utils/os'
 import getFileIcon from '../../utils/fileicon'
@@ -191,7 +191,7 @@ export default function Explorer ({
     const [showFilter, setShowFilter] = useState(false)
     const [initialFilter, setInitialFilter] = useState<FilterSettings>()
     const filterSettings = useRef<FilterSettings>(undefined)
-    const filterRe = useRef<RegExp>(null)
+    const nameMatchesFilter = useRef<(name: string) => boolean>(null)
     const userChangedFilter = useRef<boolean>(false)
 
     const history = useRef<Path[]>([])
@@ -303,9 +303,8 @@ export default function Explorer ({
             return true
         }
 
-        if (filterRe.current) {
-            const found = filterRe.current.exec(file.name)
-            return filterSettings.current?.invert ?? false ? found === null : found !== null
+        if (nameMatchesFilter.current) {
+            return nameMatchesFilter.current(file.name)
         }
         return true
     }
@@ -364,7 +363,9 @@ export default function Explorer ({
     }, [columns])
 
     const setFilterSettings = (filter?: FilterSettings) => {
-        filterRe.current = filter ? filterRegExp(filter) : null
+        nameMatchesFilter.current = filter 
+            ? buildFilterPredicate(filter)
+            : null
         update()
         if (!equals(filter, settings.filter)) {
             onSettingsChange?.({filter})

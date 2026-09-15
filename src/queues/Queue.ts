@@ -5,7 +5,7 @@ import { Subject, Subscription } from 'rxjs'
 import { whereEq } from 'ramda'
 import Connection from '../Connection'
 import { stat as localStat } from '../Local'
-import { filterRegExp } from '../utils/filter'
+import { buildFilterPredicate } from '../utils/filter'
 import LocalTransformer from '../transformers/Local'
 import { createURI } from '../utils/URI'
 
@@ -97,10 +97,10 @@ export default abstract class TransmitQueue implements Queue {
     protected async enqueue(paths: Path[], dest: Path) {
         const ls = this.ls(this.from)
 
-        let matchFilter = (file: FileItem) => true
+        let matchesFilter = (file: FileItem) => true
         if (this.filter) {
-            const re = filterRegExp(this.filter)
-            matchFilter = (file: FileItem) => {
+            const nameMatchesFilter = buildFilterPredicate(this.filter)
+            matchesFilter = (file: FileItem) => {
                 if (this.filter!.ignored === true && 'git_i' in file.attributes) {
                     return false
                 }
@@ -112,11 +112,7 @@ export default abstract class TransmitQueue implements Queue {
                     ) ) {
                     return false
                 }
-                if (!re) {
-                    return true
-                }
-                const found = re.exec(file.name)
-                return this.filter?.invert ?? false ? found === null : found !== null
+                return nameMatchesFilter(file.name)
             }
         }
 
@@ -135,7 +131,7 @@ export default abstract class TransmitQueue implements Queue {
                         (await ls(from.path))?.map(child => add(child.path, to, [...dirs, basename(path)])) ?? []
                     )
                 } else {
-                    if (matchFilter(from)) {
+                    if (matchesFilter(from)) {
                         this.queue.push({ from, to, dirs })
                         this.totalCnt++
                         this.totalSize += from.size

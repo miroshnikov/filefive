@@ -175,7 +175,7 @@ export default function ({ file, onConnect, onClose }: { file?: Path, onConnect:
     }
 
     return <>
-        {file?.length &&
+        {(file?.length || 0) > 0 &&
             <Modal buttons={buttons} onClose={onModalClose} options={{okOnEnter: false, x: true}}>
                 <form className={styles.root} onSubmit={e => e.preventDefault()}>
                     <h1>{name}</h1>
