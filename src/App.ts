@@ -122,18 +122,13 @@ export default class App {
             const versions = await commands.checkVer()
             if (versions) {
                 this.onError({
-                    type: FailureType.Warning,
-                    message: `
-                        <p>A new version of the FileFive is available!</p>
-                        <p>Current version: <em>${versions[0]}</em> → New version: <em>${versions[1]}</em></p>
-                        <p>To update, run:</p>
-                        <pre> npm update -g filefive</pre>
-                    `
+                    type: FailureType.UpdateAvailable,
+                    currVer: versions[0],
+                    newVer: versions[1]
                 })
             }
         }
-        setTimeout(notifyNewVer, 20000)
-        setInterval(notifyNewVer, 86400000)
+        setTimeout(notifyNewVer, 3000)
     }
 
     public static onError: (error: Failure) => void

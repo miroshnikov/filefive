@@ -32,7 +32,6 @@ export default async function(path: Path, files: Files): Promise<Files> {
                 if (!(GitStatus.Ignored in f[FileAttrsAttr])) {
                     const status = f.dir ? GitStatus.Contains : GitStatus.Untracked
                     f[FileAttrsAttr][status] = statusNames[status]
-                    console.log(f[FileAttrsAttr], typeof f[FileAttrsAttr])
                 }
             })
         } else {

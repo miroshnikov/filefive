@@ -72,7 +72,8 @@ export default function LocalPane({
         events$
             .subscribe(event => {
                 if (event.type == MirrorEventType.Create
-                        && event.sid == sid) {
+                        && event.sid == sid
+                ) {
                     setMirrors(mirrors => [
                         ...mirrors, 
                         { 
@@ -112,6 +113,8 @@ export default function LocalPane({
             (filter 
                 && (
                     filter.text.trim().length > 0 
+                    || filter.hidden === true
+                    || filter.temporary === true
                     || filter.uncommited === true
                     || filter.ignored === true
                 )

@@ -101,7 +101,7 @@
     > span:last-child {
         display: flex;
         gap: 1em;
-        > button {
+        > button:not([type="button"]) {
             font-size: 1.2rem;
             color: var(--bar-color);
             cursor: pointer;
@@ -119,4 +119,28 @@
 
 :global(.fill-center) {
     height: 100%;
+}
+
+:local(.update) {
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    background-color: var(--bar-background);
+    padding: .5rem 1em;
+    border-radius: var(--dry-border-radius);
+    box-shadow: var(--dry-shadow);
+    > p {
+        padding: .2em 0;
+        em {
+            font-weight: 500;
+            background-color: var(--background);
+            padding: .4em .5em;
+        }
+    }
+    > pre {
+        display: block;
+        font-family: monospace;
+        background-color: var(--background);
+        padding: .1em;
+        margin: .2em;
+    }
 }

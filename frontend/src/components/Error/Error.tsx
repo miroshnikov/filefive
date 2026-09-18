@@ -9,18 +9,28 @@ import styles from './Error.less'
 
 
 export default function Error() {
-    const [errors, setErrors] = useState<{ id?: ConnectionID, origin?: string, message: string, html?: boolean }[]>([])
+    const [errors, setErrors] = useState<{ 
+        id?: ConnectionID, 
+        origin?: string, 
+        message: string, 
+        html?: boolean 
+        type: FailureType
+    }[]>([])
     const [current, setCurrent] = useState(0)
+    const [icon, setIcon] = useState('warning')
 
     useSubscribe(() =>
         error$.pipe(filter(() => !document.hidden)).subscribe(error => {
             process.env.NODE_ENV == 'development' && console.error(error)
             if (error.type == FailureType.RemoteError) {
-                setErrors(errors => [...errors, { id: error.id, message: error.message }])
+                setErrors(errors => [...errors, { id: error.id, message: error.message, type: error.type }])
             } else if (error.type == FailureType.APIError) {
-                setErrors(errors => [...errors, { origin: error.method,  message: error.message }])
-            } else if (error.type == FailureType.Warning) {
-                setErrors(errors => [...errors, { message: error.message, html: true }])
+                setErrors(errors => [...errors, { origin: error.method,  message: error.message, type: error.type }])
+            } else if (error.type == FailureType.Warning || error.type == FailureType.Info) {
+                setErrors(errors => [...errors, { message: error.message, html: true, type: error.type }])
+                if (error.type == FailureType.Info) {
+                   setIcon('info')
+                }
             }
         })
     )
@@ -29,7 +39,7 @@ export default function Error() {
         {errors.length > 0 && createPortal(
             <div className={styles.root}>
                 <button className="close" onClick={() => setErrors([])}>✕</button>
-                <i className="icon">warning</i>
+                <i className="icon" data-type={errors[current].type}>{icon}</i>
                 <div>
                     {errors[current].id && errors[current].id != LocalFileSystemID &&
                         <em>{ errors[current].id }</em>

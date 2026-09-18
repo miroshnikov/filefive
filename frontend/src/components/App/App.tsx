@@ -4,7 +4,15 @@ import styles from './App.less'
 import { useMap, useSubscribe, useShortcuts, useMode, useCopyPaste, useEffectOnUpdate } from '../../hooks'
 import { queue$ } from '../../observables/queue'
 import Queue from '../Queue/Queue'
-import { LocalFileSystemID, QueueEventType, QueueType, ConnectionID, AppSettings, Path } from '../../shared/types'
+import { 
+    LocalFileSystemID, 
+    QueueEventType, 
+    QueueType, 
+    ConnectionID, 
+    AppSettings, 
+    Path,
+    FailureType
+} from '../../shared/types'
 import { parse } from '../../utils/path'
 import { createURI } from '../../shared/utils/URI'
 import classNames from "classnames"
@@ -15,11 +23,11 @@ import ConfirmDeletion from '../../modals/Deletion'
 import ConfirmClearance from '../../modals/Clearance'
 import { command$ } from '../../observables/command'
 import { file$ } from '../../observables/file'
+import { error$ } from '../../observables/error'
 import { CommandID, KeyShortcutCommand } from '../../commands'
 import { AppSettingsContext } from '../../context/config'
-import { Tooltips, Spinner } from '../../ui/components'
+import { Tooltips, Spinner, Button, Popper } from '../../ui/components'
 import Settings from '../../modals/Settings/Settings'
-import info from '../../../../package.json'
 import { equals, mergeDeepRight } from 'ramda'
 
 
@@ -41,7 +49,7 @@ export default function App () {
     const settingsFile = useRef('')
     const [settingsChanges, setSettingsChanges] = useState<AppSettingsChanges>({})
     const allSettingsChanges = useRef<AppSettingsChanges>({})
-   
+ 
     useEffect(() => { 
         window.f5.settings().then(settings => {
             currAppSettings.current = settings
@@ -157,6 +165,17 @@ export default function App () {
     const [active, setActive] = useState(0)
     useEffect(() => setActive(queues.size-1), [queues])
 
+
+    const [updateAvail, setUpdateAvail] = useState<{currVer: string, newVer: string}|null>(null)
+    useSubscribe(() => 
+        error$.subscribe(error => {
+            if (error.type == FailureType.UpdateAvailable) {
+                setUpdateAvail({...error})
+            }
+        })
+    )
+    const updateButton = useRef<HTMLButtonElement>(null)
+    
     return (<>
         {appSettings ? 
             <AppSettingsContext.Provider value={appSettings}>
@@ -192,7 +211,11 @@ export default function App () {
                                     </a>
                                 </nav>
                             </span>
+
                             <span>
+                                <Button ref={updateButton} primary={true} hidden={!updateAvail}>
+                                    Update
+                                </Button>
                                 <button 
                                     className="icon"
                                     data-command={CommandID.Connections}
@@ -233,6 +256,19 @@ export default function App () {
                 <ConfirmDeletion />
                 <ConfirmClearance />
                 <Settings />
+                {updateAvail != null &&
+                    <Popper target={updateButton.current!} align='bottom-end' hideOnClick={false}>
+                        <div className={styles.update}>
+                            <p>
+                                A new version <a href="https://www.npmjs.com/package/filefive" target="_blank">is available on npm</a>.
+                                See <a href="https://github.com/miroshnikov/filefive/blob/main/CHANGELOG.md" target="_blank">what's new.</a>
+                            </p>
+                            <p>Current version: <em>{updateAvail.currVer}</em> → New version: <em>{updateAvail.newVer}</em></p>
+                            <p>If you installed FileFive with npm, you can update it by running:</p>
+                            <pre> npm update -g filefive</pre>
+                        </div>
+                    </Popper>
+                }
             </AppSettingsContext.Provider> : 
             <div className="fill-center">
                 <div className="center">

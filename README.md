@@ -10,6 +10,8 @@ It has a unique set of features and may be a free alternative to `WinSCP`, `File
 
 FileFive is also a visual, no-code and easy-to-use backup and CI/CD tool for developers and system administrators with user-friendly UI interface, offering similar functionality to `rsync`, `rclone` and `sshfs`.
 
+FileFive can [watch a local directories and automatically push changes to a remote server](#continuous-folder-synchronization).
+
 <p align="center">
     <img src="https://github.com/miroshnikov/filefive/blob/main/docs/screenshots/screenshot-1.png" alt="FileFive" />
 </p>
@@ -62,6 +64,12 @@ Options:
 - **Open files and folders** in default app or **Visual Studio Code**
 - **Theming**: System preference, Light, Dark; a different color theme per connection; the most popular file and folder icon themes from VS Code
 - Search On Type
+
+### Continuous Folder Synchronization
+FileFive can monitor a local directory for filesystem changes and maintains a synchronized copy on a remote server. Changes detected in the local directory are queued and propagated to the remote directory automatically. Synchronization can include file creation, modification, renaming, and deletion, with optional **filtering** and subfolder support.
+
+It is a simple, user-friendly alternative to `WinSCP`, `Mutagen`, `Syncthing`, VS Code sync extensions, or the CLI-based combination of `lsyncd` and `rsync`, with a focus on simplicity and ease of configuration. Synchronization tasks can be configured entirely through an intuitive graphical interface - without manually creating or editing configuration files, writing scripts, or dealing with command-line options.
+
 
 ## Feedbacks
 To support its development, [star FileFive on GitHub](https://github.com/miroshnikov/filefive/stargazers)!

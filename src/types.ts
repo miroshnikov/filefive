@@ -207,7 +207,9 @@ export enum FailureType {
     MissingDir = 'missing-dir',
     RemoteError = 'remote-error',
     APIError = 'api-error',
-    Warning = 'warning'
+    Warning = 'warning',
+    Info = 'info',
+    UpdateAvailable ='update-available'
 }
 export type Failure =
     | {
@@ -237,8 +239,13 @@ export type Failure =
         method: string
     }
     | {
-        type: FailureType.Warning
+        type: FailureType.Warning | FailureType.Info
         message: string
+    }
+    | {
+        type: FailureType.UpdateAvailable
+        currVer: string
+        newVer: string
     }
 
 

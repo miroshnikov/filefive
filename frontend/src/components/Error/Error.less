@@ -4,8 +4,8 @@
     bottom: 4em;
     z-index: 99;
     background-color: var(--bar-background);
-    width: 30vw;
-    height: 12vh;
+    width: 45vw;
+    height: 15vh;
     padding: 1.2rem .5rem .5rem 3.5rem;
     border-radius: var(--dry-border-radius);
     > .close {
@@ -21,12 +21,14 @@
         left: .5rem;
         top: 50%;
         transform: translateY(-50%);
-        color: var(--dry-error-text);
+        color: var(--attention-color);
+        &[data-type="info"] {
+            color: var(--info-color);
+        }
     }
     > div {
         overflow-y: scroll;
         max-height: 100%;
-        background-color: var(--border-color);
         border-radius: var(--dry-border-radius);
         font-size: .8rem;
         padding: .2em;

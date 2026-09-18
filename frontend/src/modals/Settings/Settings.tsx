@@ -78,7 +78,7 @@ export default function Settings() {
                     <button onClick={() => setMode('dark')}   data-checked={mode=='dark'}>Dark</button>
                 </div>
 
-                <label>Color Theme:</label>
+                <label>Default Color Theme:</label>
                 <div className={styles.themes}>
                     {themes.map(t => 
                         <span key={t}
