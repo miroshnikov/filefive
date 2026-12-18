@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [3.0.0] - 2026-12-18
+## [3.1.0] - 2026-12-18
 
 ### Added
 - Keyboard Shortcuts customization

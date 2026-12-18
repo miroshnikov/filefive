@@ -33,7 +33,7 @@
     "start": "node dist/index.js",
     "test": "jest tests",
     "lint": "eslint",
-    "publish": "tsc -p . && npm publish",
+    "publish": "npm publish",
     "up": "yarn upgrade-interactive --latest"
   },
   "dependencies": {
