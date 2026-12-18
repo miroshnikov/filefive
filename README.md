@@ -53,7 +53,7 @@ Options:
 - Powerful, intuitive and minimalistic UI, that **mimics the look and feel of VSCode Explorer view**, including VS Code file icon themes
 - **Search/filter** files using wildcards, **JavaScript Regular Expressions** and Git status
 - **Synchronized browsing**
-- **Upload/download/copy files and folders preserving relative paths**, similar to `cp --parents`, `rsync -R` or MacOS `ditto` commands. Any necessary parent directories in the destination will be created to replicate the path of the source files. It allows **synchronization files in nested folders in one click**
+- **Upload/download/copy files and folders preserving relative directory paths**, similar to `cp --parents`, `rsync -R` or MacOS `ditto` commands. Any necessary parent directories in the destination will be created to replicate the path of the source files. It allows **synchronization files in nested folders in one click**
 - **Remote file editing**
 - **Files' Git statuses** (uses your machine's Git installation)
 - Connections/servers are **plain files stored on your filesystem**, no need to export/import
@@ -63,12 +63,13 @@ Options:
 - Utilize the **built-in browser password manager** to store passwords
 - **Open files and folders** in default app or **Visual Studio Code**
 - **Theming**: System preference, Light, Dark; a different color theme per connection; the most popular file and folder icon themes from VS Code
+- Keyboard shortcuts customization
 - Search On Type
 
 ### Continuous Folder Synchronization
 FileFive can monitor a local directory for filesystem changes and maintains a synchronized copy on a remote server. Changes detected in the local directory are queued and propagated to the remote directory automatically. Synchronization can include file creation, modification, renaming, and deletion, with optional **filtering** and subfolder support.
 
-It is a simple, user-friendly alternative to `WinSCP`, `Mutagen`, `Syncthing`, VS Code sync extensions, or the CLI-based combination of `lsyncd` and `rsync`, with a focus on simplicity and ease of configuration. Synchronization tasks can be configured entirely through an intuitive graphical interface - without manually creating or editing configuration files, writing scripts, or dealing with command-line options.
+It is a simple, user-friendly alternative to `WinSCP`, `Mutagen`, `Syncthing`, VS Code sync extensions, or the CLI-based combination of `lsyncd` and `rsync`, with a focus on simplicity and ease of configuration. Synchronization tasks can be configured entirely through the UI - without  editing configuration files, scripts or CLI options.
 
 
 ## Feedbacks

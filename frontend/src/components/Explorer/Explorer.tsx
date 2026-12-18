@@ -180,7 +180,7 @@ export default function Explorer ({
     const [root, setRoot] = useState<string>(path)
     const [parent, setParent] = useState<string>()
     const [files, setFiles] = useState<(Item & {rawSize?: number})[]>([])
-    const selected = useRef<string[]>([])
+    const [selected, setSelected] = useState<string[]>([])
     const target = useRef<Path>(undefined)
     const watched = useRef<string[]>([])
     const folders = useRef<Record<string, Files>>({})
@@ -246,7 +246,7 @@ export default function Explorer ({
             setLoadingRoot(false)
             unwatch(watched.current) 
             setFiles([])
-            selected.current = []
+            setSelected([])
             expanded.current = []
         }
     }, [root])
@@ -409,7 +409,7 @@ export default function Explorer ({
                     break
                 }
                 case CommandID.Copy: {
-                    const uris = selected.current?.map(path => createURI(connection, path))
+                    const uris = selected.map(path => createURI(connection, path))
                     if (uris.length) {
                         cmd.e.preventDefault()
                         cmd.e.clipboardData 
@@ -432,7 +432,7 @@ export default function Explorer ({
                 case CommandID.CopyURI : {
                     const uri = cmd.uri ?? (target.current ? createURI(connection, target.current) : null)
                     if (uri) {
-                        const uris = selected.current?.map(path => createURI(connection, path))
+                        const uris = selected.map(path => createURI(connection, path))
                         navigator.clipboard.writeText((uris.includes(uri) ? uris : [uri]).join(' '))
                     }
                     break
@@ -440,7 +440,7 @@ export default function Explorer ({
                 case CommandID.CopyPath: {
                     const path = cmd.uri ? parseURI(cmd.uri).path : target.current
                     if (path) {
-                        const paths = selected.current?.includes(path) ? selected.current : [path]
+                        const paths = selected.includes(path) ? selected : [path]
                         navigator.clipboard.writeText(
                             (connection == LocalFileSystemID && appSettings!.isWin ? paths.map(unixToWin) : paths).join(' ')
                         )
@@ -450,7 +450,7 @@ export default function Explorer ({
                 case CommandID.CopyRelativePath: {
                     const path = cmd.uri ? parseURI(cmd.uri).path : target.current
                     if (path) {
-                        const paths = (selected.current?.includes(path) ? selected.current : [path])
+                        const paths = (selected?.includes(path) ? selected : [path])
                                 .map(path => path.substring(root.length+1))
                         navigator.clipboard.writeText(
                             (connection == LocalFileSystemID && appSettings!.isWin ? paths.map(unixToWin) : paths).join(' ')
@@ -462,7 +462,7 @@ export default function Explorer ({
                     const path = cmd.uri ? parseURI(cmd.uri).path : target.current
                     if (path) {
                         navigator.clipboard.writeText(
-                            (selected.current.includes(path) ? selected.current : [path])
+                            (selected.includes(path) ? selected : [path])
                                 .map(path => basename(path))
                                 .join(' ')
                         )
@@ -473,7 +473,7 @@ export default function Explorer ({
                     const path = cmd.uri ? parseURI(cmd.uri).path : target.current
                     if (path) {
                         navigator.clipboard.writeText(
-                            (selected.current.includes(path) ? selected.current : [path])
+                            (selected.includes(path) ? selected : [path])
                                 .map(path => {
                                     const name = basename(path)
                                     const dot = name.lastIndexOf('.')
@@ -485,10 +485,10 @@ export default function Explorer ({
                     break
                 }
                 case CommandID.Delete: {
-                    if (selected.current?.length) {
+                    if (selected.length) {
                         error$.next({ 
                             type: FailureType.ConfirmDeletion, 
-                            files: selected.current.map(path => createURI(connection ?? LocalFileSystemID, path))
+                            files: selected.map(path => createURI(connection ?? LocalFileSystemID, path))
                         })
                     }
                     break
@@ -501,9 +501,9 @@ export default function Explorer ({
                     let files: Path[] = []
                     if (cmd.uri) {
                         const { path } = parseURI(cmd.uri)
-                        files = (selected.current?.length && selected.current?.includes(path)) ? selected.current : [path]
+                        files = (selected.length && selected.includes(path)) ? selected : [path]
                     } else {
-                        files = selected.current ?? []
+                        files = selected
                     }
                     files.length && window.f5.duplicate(files.map(path => createURI(connection ?? LocalFileSystemID, path)), filterSettings.current)
                     break
@@ -523,7 +523,7 @@ export default function Explorer ({
                 }
             }
         }), 
-        [focused]
+        [focused, selected]
     )
 
     const watch = (dirs: string[]) => {
@@ -662,9 +662,9 @@ export default function Explorer ({
     }
 
     useEffect(() => {
-        setStat(
-            selected.current?.length ?
-                selected.current.reduce(
+          setStat(
+            selected.length ?
+                selected.reduce(
                     (stat, selected) => {
                         const file = files.find(({path}) => path == selected)
                         if (file) {
@@ -687,7 +687,7 @@ export default function Explorer ({
                     {files: 0, dirs: 0, size: 0}
                 )
         )
-    }, [files, selected.current])
+    }, [files, selected])
 
     return <div ref={rootRef}
             className={classNames(styles.root, {focused})} 
@@ -751,7 +751,7 @@ export default function Explorer ({
             files={files} 
             onGo={setRoot}
             onToggle={toggle}
-            onSelect={(paths, t) => { onSelect(selected.current = paths); target.current = t }}
+            onSelect={(paths, t) => { setSelected([...paths]); onSelect(paths); target.current = t }}
             onOpen={onOpen}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
@@ -768,10 +768,11 @@ export default function Explorer ({
             parent={parent}
         >{loadingRoot ? undefined : children}</List>
         <footer>
-            {(stat.files || stat.dirs) ?  
-                t('selected', {'count': selected.current?.length ?? 0 }) +
-                t('stat', {files: stat.files, dirs: stat.dirs, joinArrays: (stat.files && stat.dirs) ? ', ' : ''}) + '. ' +
-                t('size', {size: numeral(stat.size).format('0.0 b')}) : ''
+            {(stat.files || stat.dirs) 
+                ? (selected.length ? t('selected', {'count': selected.length }) : '')
+                    + t('stat', {files: stat.files, dirs: stat.dirs, joinArrays: (stat.files && stat.dirs) ? ', ' : ''}) + '. '
+                    + t(selected.length ? 'size_of_selected' : 'size', {size: numeral(stat.size).format('0.00 b')})
+                : t('folder_is_empty')
             }
         </footer>
         {list.current &&

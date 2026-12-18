@@ -1,17 +1,19 @@
 {
   "compilerOptions": {
-    "target": "ES2024",
+    "target": "ES2025",
     "module": "esnext",
     "moduleResolution": "bundler",
     "noImplicitAny": true,
-    "sourceMap": true,
+    "sourceMap": false,
+    "inlineSourceMap": false,
+    "declarationMap": false,
     "rootDir": "./src",
     "outDir": "../dist",
     "resolveJsonModule": true,
     "types": ["node"],
     "jsx": "react",
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
   },
   "include": ["./src/**/*"],
   "exclude": ["node_modules"]

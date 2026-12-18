@@ -18,6 +18,7 @@ export default async function (path: string, changes: DeepPartial<AppSettings>) 
         fileTheme: settings.fileTheme,
         timeFmt: settings.timeFmt,
         sizeFmt: settings.sizeFmt,
+        keybindings: settings.keybindings,
         local: getSettings(settings.local),
         remote: getSettings(settings.remote),
         path: settings.path,

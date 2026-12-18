@@ -12,6 +12,7 @@ export enum CommandID {
     NewDir = 'new-dir',
     NewFile = 'new-file',
     Settings = 'settings',
+    Shortcuts = 'shortcuts',
     Connections = 'connections',
     Refresh = 'refresh',
     CollapseAll = 'collapse-all',

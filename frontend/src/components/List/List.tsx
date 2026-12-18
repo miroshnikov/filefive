@@ -494,7 +494,7 @@ export default forwardRef<HTMLDivElement, ListProps>(function List ({
                                     className='up'
                                     onClick={() => onGo(parent)}
                                     onContextMenu={e => {e.stopPropagation(); onMenu(parent, true)}}
-                                    data-tooltip={'Go Up'}
+                                    data-tooltip={'Go Up <code>Backspace</code>'}
                                     data-command={CommandID.GoUp}
                                 >
                                     <td colSpan={columns.length + 1}><span className="icon">keyboard_return</span>..</td>
@@ -534,7 +534,7 @@ export default forwardRef<HTMLDivElement, ListProps>(function List ({
                                             target: target?.path == item.path
                                         })}
                                         data-path={item.path}
-                                        onClick={({metaKey, shiftKey}) => click(item, metaKey, shiftKey, true)}
+                                        onClick={({metaKey, ctrlKey, shiftKey}) => click(item, metaKey||ctrlKey, shiftKey, true)}
                                         onDoubleClick={() => doubleClick(item)}
                                         onContextMenu={e => {e.stopPropagation(); setTarget(item); onMenu(item.path, item.dir)}}
                                         draggable={true}

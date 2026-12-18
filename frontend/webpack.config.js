@@ -18,7 +18,7 @@ const config = {
   },   
   target: 'web',
   cache: false,   
-  devtool: 'cheap-source-map',
+  devtool: false, // 'cheap-source-map'
   devServer: {
     static: './dist/public',
     port: 1331,

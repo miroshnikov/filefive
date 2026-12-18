@@ -2,13 +2,47 @@
     > small {
         display: block;
         font-size: .9em;
-        margin-top: 2em;
         opacity: .6;
     }
 }
 
 .form {
-    width: 28vw;
+    width: 800px;
+    height: 50vh;
+    label {
+        background-color: var(--bar-background);
+        padding: .4em .4em 1em .4em;
+        border-radius: var(--dry-border-radius);
+        > em {
+            display: block;
+            font-size: 1.1em;
+            line-height: 2.2em;
+            font-weight: 600;
+            padding: .2em;
+        }
+        > small {
+            display: flex;
+            align-items: center;
+            gap: .5em;
+            padding: .2em 0;
+            font-size: .9em;
+            opacity: .5;
+        }
+    }
+}
+
+.mode {
+    width: 100%;
+    button {
+        background-color: var(--background);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .8em;
+        > i {
+            font-size: 1.2em;
+        }
+    }
 }
 
 .themes {
@@ -29,3 +63,34 @@
         }
     }
 }
+
+form {
+    .dry-tabs {
+        height: 100%;
+    }
+
+    .dry-tabs-buttons {
+        padding-right: .5em;
+        border-right: 1px solid var(--dry-border-color);
+        > button {
+            padding: 0.4em 1em .4em .4em;
+            margin: .2em 0;
+            text-wrap: nowrap;
+            border-radius: var(--dry-border-radius);
+            display: flex;
+            align-items: center;
+            gap: 1em;
+            > .icon {
+                font-size: 1.6em;
+            }
+            &.active {
+                background-color: var(--primary);
+            }
+        }
+    }
+
+    .dry-tabs-items {
+        padding-left: 1em;
+    }
+}
+

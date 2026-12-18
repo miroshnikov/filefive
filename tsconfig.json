@@ -3,7 +3,6 @@
     "module": "nodenext",
     "allowJs": true,
     "noImplicitAny": true,
-    "baseUrl": ".",
     "outDir": "dist",
     "resolveJsonModule": true,
     "target": "es2021",

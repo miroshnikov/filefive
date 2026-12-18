@@ -1,0 +1,74 @@
+[
+    {
+        "command": "delete", 
+        "key": "delete"
+    },
+    {
+        "key": "meta+shift+comma",
+        "command": "settings"
+    },
+    {
+        "key": "meta+shift+o",
+        "command": "connections"
+    },
+    {
+        "key": "ctrl+a",
+        "command": "select-all"
+    },
+    {
+        "key": "ctrl+shift+a",
+        "command": "select-all-files"
+    },
+    {
+        "key": "alt+ctrl+r",
+        "command": "refresh"
+    },
+    {
+        "key": "alt+shift+c",
+        "command": "copy-path"
+    },
+    {
+        "key": "alt+meta+shift+c",
+        "command": "copy-relative-path"
+    },
+    {
+        "key": "ctrl+meta+c",
+        "command": "copy-name"
+    },
+    {
+        "key": "ctrl+u",
+        "command": "upload"
+    },
+    {
+        "key": "ctrl+shift+u",
+        "command": "mirror-local"
+    },
+    {
+        "key": "ctrl+d",
+        "command": "download"
+    },
+    {
+        "key": "ctrl+shift+d",
+        "command": "mirror-remote"
+    },
+    {
+        "key": "ctrl+f",
+        "command": "show-filter"
+    },
+    {
+        "key": "meta+bracketleft",
+        "command": "go-back"
+    },
+    {
+        "key": "meta+bracketright",
+        "command": "go-forward"
+    },
+    {
+        "key": "backspace",
+        "command": "go-up"
+    },
+    {
+        "key": "meta+y",
+        "command": "sync-browsing"
+    }
+]

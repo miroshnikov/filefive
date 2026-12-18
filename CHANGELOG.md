@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-18
+
+### Added
+- Keyboard Shortcuts customization
+
+### Fixed
+- Bugs fixes
+
+### Changed
+- Settings dialog
+- UI/UX fixes and improvements
+
 ## [3.0.0] - 2026-09-16
 
 ### Added

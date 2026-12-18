@@ -3,7 +3,8 @@ import { AppConfig, AppSettings } from '../types'
 import { read, pwd, isWin } from '../Local'
 import { ATTRIBUTES as LOCAL_ATTRIBUTES } from '../fs/Local'
 import { explorerSettings } from './connect'
-import keybindings from '../keybindings.json'
+import defaultKeybindings from '../keybindings.json'
+import defaultKeybindingsWin from '../keybindings.win.json'
 import languages from '../icon-themes/languages.json'
 
 
@@ -24,8 +25,8 @@ export default async function (path: string): Promise<AppSettings> {
         home,
         settings: join(home, '.f5', 'settings.json'),
         connections: join(home, '.f5', 'connections'),
-        keybindings,
-        mode: config?.mode ?? 'system',
+        keybindings: config?.keybindings ?? (isWin() ? defaultKeybindingsWin : defaultKeybindings),
+        mode: config?.mode ?? 'dark',
         theme: config?.theme ?? 'black',
         fileTheme: typeof config?.fileTheme === 'string' ? config.fileTheme : 'material',
         timeFmt: config?.timeFmt ?? 'yyyy-MM-dd HH:mm',

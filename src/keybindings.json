@@ -1,19 +1,15 @@
 [
     {
-        "key": "meta+comma",
+        "command": "delete", 
+        "key": "delete"
+    },
+    {
+        "key": "meta+shift+comma",
         "command": "settings"
     },
     {
-        "key": "meta+o",
+        "key": "meta+shift+o",
         "command": "connections"
-    },
-    {
-        "key": "meta+s",
-        "command": "connections"
-    },
-    {
-        "key": "delete",
-        "command": "delete"
     },
     {
         "key": "meta+a",
@@ -40,19 +36,19 @@
         "command": "copy-name"
     },
     {
-        "key": "shift+arrowright",
+        "key": "ctrl+u",
         "command": "upload"
     },
     {
-        "key": "alt+arrowright",
+        "key": "ctrl+shift+u",
         "command": "mirror-local"
     },
     {
-        "key": "shift+arrowleft",
+        "key": "ctrl+d",
         "command": "download"
     },
     {
-        "key": "alt+arrowleft",
+        "key": "ctrl+shift+d",
         "command": "mirror-remote"
     },
     {
@@ -68,7 +64,7 @@
         "command": "go-forward"
     },
     {
-        "key": "meta+arrowup",
+        "key": "backspace",
         "command": "go-up"
     },
     {

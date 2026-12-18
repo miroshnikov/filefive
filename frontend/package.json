@@ -8,8 +8,7 @@
     "build": "webpack --mode production",
     "lint": "eslint",
     "configtest": "webpack configtest",
-    "checkupdates": "npx npm-check-updates",
-    "up": "npx npm-check-updates -u && yarn install"
+    "up": "yarn upgrade-interactive --latest"
   },
   "author": "Max Miroshnikov",
   "license": "GPL-3.0",
@@ -44,7 +43,7 @@
   "dependencies": {
     "classnames": "^2.5.1",
     "date-fns": "^4.4.0",
-    "i18next": "^26.4.2",
+    "i18next": "^27.2.12",
     "numeral": "^2.0.6",
     "ramda": "^0.32.0",
     "react": "^19.3.0",

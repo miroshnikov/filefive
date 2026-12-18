@@ -85,6 +85,7 @@ export interface AppConfig extends Twofold<ExplorerConfig> {
     fileTheme?: string
     timeFmt?: string
     sizeFmt?: string
+    keybindings: { key: string, command: CommandID }[]
     path?: Twofold<Path|undefined>
     sync?: Twofold<Path>|null
 }
@@ -113,11 +114,11 @@ export interface AppSettings extends Twofold<ExplorerSettings> {
     home: Path
     settings: Path
     connections: Path
-    keybindings: { key: CommandID, command: string }[]
     mode: AppConfig['mode']
     theme: string
     timeFmt: string
     sizeFmt: string
+    keybindings: AppConfig['keybindings']
     path: Twofold<Path|undefined>
     sync: Twofold<Path>|null
     fileTheme?: string

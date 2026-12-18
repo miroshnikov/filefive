@@ -1,13 +1,12 @@
 import React, { useState, useContext } from "react"
-import { Modal, ModalButtonID, Select } from '../../ui/components'
+import { Modal, ModalButtonID, Select, Tabs } from '../../ui/components'
 import classNames from "classnames"
 import { useSubscribe } from '../../hooks'
 import { command$ } from '../../observables/command'
 import { CommandID } from '../../commands'
 import { AppSettingsContext } from '../../context/config'
-import { createURI } from '../../shared/utils/URI'
-import { mergeRight, omit } from 'ramda'
-import { LocalFileSystemID, AppSettings } from '../../shared/types'
+import { AppSettings, AppConfig } from '../../shared/types'
+import Shortcuts from "../../plugins/shortcuts/Shortcuts/Shortcuts"
 import info from '../../../../package.json'
 import styles from './Settings.less'
 
@@ -44,6 +43,7 @@ export default function Settings() {
     const [fileTheme, setFileTheme] = useState(appSettings!.fileTheme ?? '')
     const [timeFmt, setTimeFmt] = useState(appSettings!.timeFmt)
     const [sizeFmt, setSizeFmt] = useState(appSettings!.sizeFmt)
+    const [keybindings, setKeybindings] = useState<AppConfig['keybindings']>([])
 
     useSubscribe(() => 
         command$.subscribe(cmd => {
@@ -58,12 +58,8 @@ export default function Settings() {
 
     const onClose = (id: string) => {
         show(false)
-        if (id == ModalButtonID.Ok) {
-            const settings = omit(['fileIcons'], appSettings!) 
-            window.f5.write(
-                createURI(LocalFileSystemID, settings.settings),
-                JSON.stringify( mergeRight(settings, { mode, theme, fileTheme, timeFmt, sizeFmt }) )
-            )
+        if (id == ModalButtonID.Ok) {          
+            window.f5.saveSettings({ mode, theme, fileTheme, timeFmt, sizeFmt, keybindings })
         }
     }
     
@@ -71,49 +67,83 @@ export default function Settings() {
         <div className={styles.root + ' modal-content'}>
             <header>Settings</header>
             <form className={styles.form} onSubmit={e => e.preventDefault()}>
-                <label>Mode:</label>
-                <div className="dry-buttons">
-                    <button onClick={() => setMode('light')}  data-checked={mode=='light'}>Light</button>
-                    <button onClick={() => setMode('system')} data-checked={mode=='system'}>System</button>
-                    <button onClick={() => setMode('dark')}   data-checked={mode=='dark'}>Dark</button>
-                </div>
+                <Tabs
+                    buttons={[
+                        <><i className="icon">palette</i> Appearance</>, 
+                        <><i className="icon">decimal_increase</i> Column Formats</>,
+                        <><i className="icon">keyboard</i> Keyboard Shortcuts</>
+                    ]}
+                >
+                    <div>
+                        <label>
+                            <em>Mode</em>
+                            <div className={styles.mode + ' dry-buttons'}>
+                                <button onClick={() => setMode('light')} data-checked={mode=='light'}>
+                                    <i className="icon">light_mode</i> Light
+                                </button>
+                                <button onClick={() => setMode('system')} data-checked={mode=='system'}>
+                                    <i className="icon">computer</i> System
+                                </button>
+                                <button onClick={() => setMode('dark')} data-checked={mode=='dark'}>
+                                    <i className="icon">dark_mode</i> Dark
+                                </button>
+                            </div>
+                        </label>
 
-                <label>Default Color Theme:</label>
-                <div className={styles.themes}>
-                    {themes.map(t => 
-                        <span key={t}
-                            data-mode="dark"
-                            data-theme={t}
-                            data-active={t==theme} 
-                            onClick={() => setTheme(t)}
-                        ></span>
-                    )}
-                </div>
+                        <label>
+                            <em>Default Color Theme</em>
+                            <div className={styles.themes}>
+                                {themes.map(t => 
+                                    <span key={t}
+                                        data-mode="dark"
+                                        data-theme={t}
+                                        data-active={t==theme} 
+                                        onClick={() => setTheme(t)}
+                                    ></span>
+                                )}
+                            </div>
+                        </label>
 
-                <label>File Icon Theme:</label>
-                <Select value={fileTheme} options={fileIconThemes} onChange={setFileTheme} />
+                        <label>
+                            <em>File Icon Theme</em>
+                            <Select value={fileTheme} options={fileIconThemes} onChange={setFileTheme} />
+                        </label>
+                    </div>
 
-                <label>Date/time format:</label>
-                <input className={classNames('dry')} 
-                    name="date-time-fmt"
-                    value={timeFmt}
-                    onChange={e => setTimeFmt(e.target.value)}
-                    placeholder="e.g. yyyy-MM-dd HH:mm" 
-                />
-                <p>
-                    <i className="icon">info</i><a href="https://date-fns.org/v3.6.0/docs/format" target="_blank">Supported formats</a>
-                </p>
+                    <div>
+                        <label>
+                            <em>Date/time format</em>
+                            <input className={classNames('dry')} 
+                                name="date-time-fmt"
+                                value={timeFmt}
+                                onChange={e => setTimeFmt(e.target.value)}
+                                placeholder="e.g. yyyy-MM-dd HH:mm" 
+                            />
+                            <small>
+                                <i className="icon">info</i> 
+                                <a href="https://github.com/miroshnikov/filefive/wiki/Date-time-formats" target="_blank">See supported formats</a>
+                            </small>
+                        </label>
 
-                <label>Filesize format:</label>
-                <input className={classNames('dry')} 
-                    name="filesize-fmt"
-                    value={sizeFmt}
-                    onChange={e => setSizeFmt(e.target.value)}
-                    placeholder="e.g. 0.0 b" 
-                />
-                <p>
-                    <i className="icon">info</i><a href="http://numeraljs.com/#format-bytes" target="_blank">Supported formats</a>
-                </p>
+                        <label>
+                            <em>Filesize format</em>
+                            <input className={classNames('dry')} 
+                                name="filesize-fmt"
+                                value={sizeFmt}
+                                onChange={e => setSizeFmt(e.target.value)}
+                                placeholder="e.g. 0.0 b" 
+                            />
+                            <small>
+                                <i className="icon">info</i> 
+                                <a href="https://github.com/miroshnikov/filefive/wiki/Filesize-formats" target="_blank">See supported formats</a>
+                            </small>
+                        </label>
+                    </div>
+
+                    <div>
+                        <Shortcuts onChange={setKeybindings} />
+                    </div>
+                </Tabs>
             </form>
             <small>Version: {info.version}</small>
         </div>

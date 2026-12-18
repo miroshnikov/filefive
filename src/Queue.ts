@@ -113,7 +113,6 @@ export default class Queue {
             if (!(stat(from.path))) {
                 return
             }
-            logger.log(`start uploading ${from.path} -> ${to}`)
             try {
                 const dir = dirname(to)
                 if (!this.touched.has(dir)) {
@@ -124,7 +123,6 @@ export default class Queue {
             } catch(error) { 
                 this.onError(error) 
             }
-            logger.log(`end uploading ${from.path}`)
             this.sendState(from.size)
         }
 
